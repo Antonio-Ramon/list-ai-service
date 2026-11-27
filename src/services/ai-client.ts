@@ -77,8 +77,9 @@ export async function extract(buffer: Buffer, mimeType: string, log: Logger): Pr
       });
 
       const ms = Date.now() - start;
-      const firstBlock = response.content[0];
-      const rawText = firstBlock?.type === 'text' ? firstBlock.text.trim() : '[]';
+      // Com adaptive thinking, o primeiro bloco pode ser 'thinking'; o JSON vem no bloco de texto.
+      const textBlock = response.content.find((b) => b.type === 'text');
+      const rawText = textBlock?.type === 'text' ? textBlock.text.trim() : '[]';
       const text = stripCodeFences(rawText);
 
       log.debug({ tentativa: attempt, ms, tamanhoResposta: rawText.length }, '[ai-client] resposta recebida, interpretando JSON');
